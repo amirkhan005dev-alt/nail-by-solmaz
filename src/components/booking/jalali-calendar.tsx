@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import type { DayAvailability } from "@/features/booking/types";
 import { addDays, fromJalali, jalaliOf, tehranToday, weekdayOf } from "@/lib/datetime";
 import { JALALI_MONTHS, WEEKDAYS_SHORT, jalaaliMonthLength } from "@/lib/jalali";
-import { toPersianNumber } from "@/lib/format";
+import { toPersianDigits, toPersianNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -60,6 +60,9 @@ export function JalaliCalendar({ days, selected, onSelect, minDate }: Props) {
   for (let jd = 1; jd <= length; jd += 1) cells.push({ date: fromJalali(view.jy, view.jm, jd), jd });
   const offset = (weekdayOf(cells[0]!.date) + 1) % 7;
   const todayInView = todayJ.jy === view.jy && todayJ.jm === view.jm;
+  const selectedJ = selected ? jalaliOf(selected) : null;
+  const headerDay =
+    selectedJ && selectedJ.jy === view.jy && selectedJ.jm === view.jm ? selectedJ.jd : todayInView ? todayJ.jd : 1;
 
   return (
     <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
@@ -74,7 +77,7 @@ export function JalaliCalendar({ days, selected, onSelect, minDate }: Props) {
           <ChevronRight className="size-4" aria-hidden="true" />
         </button>
         <p className="font-display text-2xl font-medium" aria-live="polite">
-          {JALALI_MONTHS[view.jm - 1]} {toPersianNumber(view.jy)}
+          {toPersianDigits(String(headerDay))} / {JALALI_MONTHS[view.jm - 1]} / {toPersianDigits(String(view.jy))}
         </p>
         <button
           type="button"

@@ -102,7 +102,7 @@ function AdminAppointmentsPage() {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="جستجوی نام، شماره یا کد پیگیری"
             aria-label="جستجوی نوبت"
-            className="h-11 w-64 rounded-full border border-input bg-background px-4 text-sm"
+            className="h-11 w-full rounded-full border border-input bg-background px-4 text-sm sm:w-64"
           />
           <select
             value={status}

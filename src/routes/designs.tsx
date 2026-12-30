@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, Check, Clock, Search, SlidersHorizontal, Sparkles } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ArrowLeft, Check, Clock, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
 
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
@@ -43,6 +43,24 @@ function inPriceBand(price: number, band: PriceBand): boolean {
   return price > 600_000;
 }
 
+function FilterChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        "inline-flex h-8 cursor-pointer items-center rounded-full px-3.5 text-[0.78rem] font-semibold transition-all duration-200",
+        active
+          ? "bg-primary text-primary-foreground shadow-sm"
+          : "bg-blush-soft/80 text-foreground/75 hover:bg-blush hover:text-foreground",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
 function DesignsPage() {
   const { services, categories } = Route.useLoaderData();
   const search = Route.useSearch();
@@ -52,6 +70,16 @@ function DesignsPage() {
   const [band, setBand] = useState<PriceBand>("all");
   const [sort, setSort] = useState<SortKey>("recommended");
   const [selected, setSelected] = useState<Service | null>(null);
+
+  const hasActiveFilters = query.trim() !== "" || category !== "all" || band !== "all" || sort !== "recommended";
+
+  function resetFilters() {
+    setQuery("");
+    setCategory("all");
+    setBand("all");
+    setSort("recommended");
+    void navigate({ search: {} });
+  }
 
   const visible = useMemo(() => {
     const needle = normalizePersian(query);
@@ -85,87 +113,97 @@ function DesignsPage() {
               بین خدمات سالن جستجو کن، با دسته‌بندی و قیمت فیلتر کن و همان‌جا نوبتت را رزرو کن.
             </p>
 
-            <div className="mt-7 flex flex-col gap-3 lg:flex-row lg:items-center">
-              <form
-                className="relative flex-1"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void navigate({ search: { ...(query ? { q: query } : {}), ...(category !== "all" ? { category } : {}) } });
-                }}
-              >
-                <Search className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  aria-label="جستجوی خدمات"
-                  placeholder="مثلاً کاشت، ژلیش، ترمیم…"
-                  className="h-12 w-full rounded-full border border-input bg-card ps-11 pe-5 text-base placeholder:text-muted-foreground"
-                />
-              </form>
-              <div className="flex flex-wrap gap-2">
-                <label className="sr-only" htmlFor="designs-price">
-                  فیلتر قیمت
-                </label>
-                <select
-                  id="designs-price"
-                  value={band}
-                  onChange={(event) => setBand(event.target.value as PriceBand)}
-                  className="h-12 cursor-pointer rounded-full border border-input bg-card px-4 text-sm"
-                >
-                  <option value="all">همه قیمت‌ها</option>
-                  <option value="under300">کمتر از ۳۰۰ هزار تومان</option>
-                  <option value="mid">۳۰۰ تا ۶۰۰ هزار تومان</option>
-                  <option value="over600">بیشتر از ۶۰۰ هزار تومان</option>
-                </select>
-                <label className="sr-only" htmlFor="designs-sort">
-                  مرتب‌سازی
-                </label>
-                <select
-                  id="designs-sort"
-                  value={sort}
-                  onChange={(event) => setSort(event.target.value as SortKey)}
-                  className="h-12 cursor-pointer rounded-full border border-input bg-card px-4 text-sm"
-                >
-                  <option value="recommended">پیشنهاد سالن</option>
-                  <option value="popular">محبوب‌ترین</option>
-                  <option value="price-asc">ارزان‌ترین</option>
-                  <option value="price-desc">گران‌ترین</option>
-                  <option value="duration">کوتاه‌ترین مدت</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="فیلتر دسته‌بندی">
-              <button
-                type="button"
-                onClick={() => {
-                  setCategory("all");
-                  void navigate({ search: { ...(query ? { q: query } : {}) } });
-                }}
-                className={cn(
-                  "h-9 cursor-pointer rounded-full border px-4 text-[0.8125rem] font-medium transition-colors",
-                  category === "all" ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card hover:border-foreground",
-                )}
-              >
-                همه
-              </button>
-              {categories.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setCategory(item.id);
-                    void navigate({ search: { ...(query ? { q: query } : {}), category: item.id } });
+            <div className="mt-7 rounded-3xl bg-card p-3 shadow-card ring-1 ring-border/60 sm:p-4">
+              <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+                <form
+                  className="relative min-w-0 flex-1"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void navigate({ search: { ...(query ? { q: query } : {}), ...(category !== "all" ? { category } : {}) } });
                   }}
-                  className={cn(
-                    "h-9 cursor-pointer rounded-full border px-4 text-[0.8125rem] font-medium transition-colors",
-                    category === item.id ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card hover:border-foreground",
-                  )}
                 >
-                  {item.title}
-                </button>
-              ))}
+                  <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    aria-label="جستجوی خدمات"
+                    placeholder="مثلاً کاشت، ژلیش، ترمیم…"
+                    className="h-11 w-full rounded-full border border-input bg-background ps-10 pe-4 text-sm placeholder:text-muted-foreground sm:text-base"
+                  />
+                </form>
+                <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
+                  <label className="sr-only" htmlFor="designs-price">
+                    فیلتر قیمت
+                  </label>
+                  <select
+                    id="designs-price"
+                    value={band}
+                    onChange={(event) => setBand(event.target.value as PriceBand)}
+                    className="h-11 w-full min-w-0 cursor-pointer truncate rounded-full border border-input bg-background px-3.5 text-[0.8125rem] sm:w-auto sm:px-4 sm:text-sm"
+                  >
+                    <option value="all">همه قیمت‌ها</option>
+                    <option value="under300">کمتر از ۳۰۰ هزار تومان</option>
+                    <option value="mid">۳۰۰ تا ۶۰۰ هزار تومان</option>
+                    <option value="over600">بیشتر از ۶۰۰ هزار تومان</option>
+                  </select>
+                  <label className="sr-only" htmlFor="designs-sort">
+                    مرتب‌سازی
+                  </label>
+                  <select
+                    id="designs-sort"
+                    value={sort}
+                    onChange={(event) => setSort(event.target.value as SortKey)}
+                    className="h-11 w-full min-w-0 cursor-pointer truncate rounded-full border border-input bg-background px-3.5 text-[0.8125rem] sm:w-auto sm:px-4 sm:text-sm"
+                  >
+                    <option value="recommended">پیشنهاد سالن</option>
+                    <option value="popular">محبوب‌ترین</option>
+                    <option value="price-asc">ارزان‌ترین</option>
+                    <option value="price-desc">گران‌ترین</option>
+                    <option value="duration">کوتاه‌ترین مدت</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="my-3 h-px bg-border/70" />
+
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="فیلتر دسته‌بندی">
+                <span className="me-1 hidden items-center gap-1.5 text-xs font-semibold text-muted-foreground sm:inline-flex">
+                  <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+                  دسته‌بندی
+                </span>
+                <FilterChip
+                  active={category === "all"}
+                  onClick={() => {
+                    setCategory("all");
+                    void navigate({ search: { ...(query ? { q: query } : {}) } });
+                  }}
+                >
+                  همه
+                </FilterChip>
+                {categories.map((item) => (
+                  <FilterChip
+                    key={item.id}
+                    active={category === item.id}
+                    onClick={() => {
+                      setCategory(item.id);
+                      void navigate({ search: { ...(query ? { q: query } : {}), category: item.id } });
+                    }}
+                  >
+                    {item.title}
+                  </FilterChip>
+                ))}
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="ms-auto inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-semibold text-rosewood transition-colors hover:bg-blush-soft"
+                  >
+                    <X className="size-3.5" aria-hidden="true" />
+                    پاک کردن فیلترها
+                  </button>
+                )}
+              </div>
             </div>
           </Container>
         </section>
@@ -212,18 +250,7 @@ function DesignsPage() {
               <div className="mt-8 rounded-2xl border border-dashed border-input bg-card/60 px-6 py-14 text-center">
                 <p className="font-display text-2xl">خدمتی با این فیلترها پیدا نشد</p>
                 <p className="mt-2 text-sm text-muted-foreground">جستجو یا فیلترها را تغییر بده.</p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="mt-5"
-                  onClick={() => {
-                    setQuery("");
-                    setCategory("all");
-                    setBand("all");
-                    setSort("recommended");
-                    void navigate({ search: {} });
-                  }}
-                >
+                <Button type="button" variant="outline" className="mt-5" onClick={resetFilters}>
                   پاک کردن فیلترها
                 </Button>
               </div>
@@ -258,9 +285,9 @@ function DesignsPage() {
                         <Clock className="size-4" aria-hidden="true" />
                         {formatDurationFa(service.durationMin)}
                       </p>
-                      <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+                      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-5">
                         <p className="font-display text-2xl font-semibold whitespace-nowrap">{priceText(service)}</p>
-                        <div className="flex gap-2">
+                        <div className="flex shrink-0 gap-2">
                           <Button type="button" size="sm" variant="outline" onClick={() => setSelected(service)}>
                             جزئیات
                           </Button>

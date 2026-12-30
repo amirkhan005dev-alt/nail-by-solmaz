@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Heart } from "lucide-react";
 
 import { AboutSection } from "@/components/site/about-section";
+import { Container } from "@/components/site/primitives";
 import { FaqSection } from "@/components/site/faq-section";
 import { GallerySection } from "@/components/site/gallery-section";
 import { Hero } from "@/components/site/hero";
@@ -41,12 +43,29 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+/** Soft decorative divider that separates the hero from the next section. */
+function SectionBridge() {
+  return (
+    <div aria-hidden="true" className="relative">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b from-blush-soft/80 via-blush-soft/30 to-transparent" />
+      <Container className="relative flex items-center justify-center gap-4 py-8 sm:py-10">
+        <span className="h-px w-16 bg-linear-to-l from-transparent to-blush-strong sm:w-32" />
+        <span className="grid size-10 place-items-center rounded-full bg-blush-soft text-rosewood ring-1 ring-blush">
+          <Heart className="size-4" strokeWidth={1.6} />
+        </span>
+        <span className="h-px w-16 bg-linear-to-r from-transparent to-blush-strong sm:w-32" />
+      </Container>
+    </div>
+  );
+}
+
 function Index() {
   return (
     <>
       <SiteHeader />
       <main>
         <Hero />
+        <SectionBridge />
         <AboutSection />
         <GallerySection />
         <ServicesSection />

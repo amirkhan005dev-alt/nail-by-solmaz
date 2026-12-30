@@ -1,6 +1,6 @@
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, CalendarDays, Check, Clock, Lock, UserRound } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { AuthForm } from "@/components/booking/auth-form";
 import { JalaliCalendar } from "@/components/booking/jalali-calendar";
@@ -46,6 +46,9 @@ export const Route = createFileRoute("/booking/")({
 
 const STEPS = ["انتخاب خدمت", "انتخاب تاریخ", "انتخاب ساعت", "اطلاعات شما", "تأیید نهایی"];
 
+/** Shared sizing for the previous and next buttons so both always fit in one row. */
+const NAV_BUTTON = "h-auto min-h-11 w-full min-w-0 whitespace-normal px-3 py-2.5 text-center text-[0.8125rem] leading-5 sm:min-h-12 sm:px-5 sm:text-sm";
+
 function priceText(service: Service): string {
   if (service.price === 0) return "رایگان";
   return `${service.startsFrom ? "از " : ""}${formatToman(service.price)}`;
@@ -53,29 +56,67 @@ function priceText(service: Service): string {
 
 function StepIndicator({ current }: { current: number }) {
   return (
-    <ol className="flex flex-wrap items-center gap-x-2 gap-y-2" aria-label="مراحل رزرو">
+    <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-2 sm:gap-x-2" aria-label="مراحل رزرو">
       {STEPS.map((label, index) => {
         const done = index < current;
         const active = index === current;
         return (
-          <li key={label} className="flex items-center gap-2">
+          <li key={label} className="flex items-center gap-1.5 sm:gap-2">
             <span
               aria-current={active ? "step" : undefined}
               className={cn(
-                "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors sm:text-[0.8125rem]",
+                "flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-semibold transition-colors sm:px-3 sm:text-[0.8125rem]",
                 active && "bg-primary text-primary-foreground",
                 done && "bg-blush text-foreground",
                 !active && !done && "bg-card text-muted-foreground ring-1 ring-border",
               )}
             >
               {done ? <Check className="size-3.5" aria-hidden="true" /> : <span>{toPersianDigits(String(index + 1))}</span>}
-              {label}
+              <span className={cn(active ? "inline" : "hidden sm:inline")}>{label}</span>
+              {active && <span className="sr-only sm:hidden"> (مرحله {toPersianDigits(String(index + 1))} از {toPersianDigits(String(STEPS.length))})</span>}
             </span>
             {index < STEPS.length - 1 && <span aria-hidden="true" className="hidden h-px w-4 bg-border sm:block" />}
           </li>
         );
       })}
     </ol>
+  );
+}
+
+function StepNav({
+  onPrev,
+  onNext,
+  nextLabel,
+  nextDisabled = false,
+  prevDisabled = false,
+  nextIcon,
+}: {
+  onPrev?: () => void;
+  onNext: () => void;
+  nextLabel: string;
+  nextDisabled?: boolean;
+  prevDisabled?: boolean;
+  nextIcon?: ReactNode;
+}) {
+  const nextButton = (
+    <Button className={NAV_BUTTON} disabled={nextDisabled} onClick={onNext}>
+      {nextLabel}
+      {nextIcon ?? <ArrowLeft aria-hidden="true" />}
+    </Button>
+  );
+
+  if (!onPrev) {
+    return <div className="mt-6 flex sm:justify-end">{nextButton}</div>;
+  }
+
+  return (
+    <div className="mt-6 grid grid-cols-2 items-stretch gap-2.5 sm:gap-3">
+      <Button variant="outline" className={NAV_BUTTON} disabled={prevDisabled} onClick={onPrev}>
+        <ArrowRight aria-hidden="true" />
+        مرحله قبل
+      </Button>
+      {nextButton}
+    </div>
   );
 }
 
@@ -90,7 +131,6 @@ function BookingPage() {
   const [date, setDate] = useState<string | null>(search.date ?? null);
   const [startMin, setStartMin] = useState<number | null>(search.time ?? null);
   const [days, setDays] = useState<DayAvailability[] | null>(null);
-  const [loadingSlots, setLoadingSlots] = useState(false);
   const [user, setUser] = useState<SessionUser | null>(session);
   const [name, setName] = useState(session?.name ?? "");
   const [phone, setPhone] = useState(session?.phone ?? "");
@@ -133,7 +173,6 @@ function BookingPage() {
 
   function refreshDay(targetDate: string): Promise<void> {
     if (!service) return Promise.resolve();
-    setLoadingSlots(true);
     return getAvailabilityFn({ data: { serviceId: service.id, date: targetDate } })
       .then((result) => {
         if (!result.ok) {
@@ -147,8 +186,7 @@ function BookingPage() {
         });
         if (!result.availability.slots.some((slot) => slot.startMin === startMin)) setStartMin(null);
       })
-      .catch(() => setError("بروزرسانی زمان‌های آزاد ناموفق بود."))
-      .finally(() => setLoadingSlots(false));
+      .catch(() => setError("بروزرسانی زمان‌های آزاد ناموفق بود."));
   }
 
   function goToStep(next: number) {
@@ -216,12 +254,12 @@ function BookingPage() {
           </Container>
         </section>
 
-        <Container className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-          <div className="min-w-0 rounded-2xl bg-card p-5 shadow-card sm:p-7">
+        <Container className="mt-6 grid gap-6 sm:mt-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+          <div className="min-w-0 rounded-2xl bg-card p-4 shadow-card sm:p-7">
             {step === 0 && (
               <>
-                <h2 className="flex items-center gap-2 font-display text-3xl font-medium">
-                  <span className="grid size-9 place-items-center rounded-full bg-blush text-base">۱</span>
+                <h2 className="flex items-center gap-2 font-display text-2xl font-medium sm:text-3xl">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blush text-base">۱</span>
                   چه خدمتی می‌خواهی؟
                 </h2>
                 <p className="mt-2 text-sm leading-7 text-muted-foreground">
@@ -243,7 +281,7 @@ function BookingPage() {
                           }
                         }}
                         className={cn(
-                          "flex cursor-pointer items-center gap-3 rounded-2xl border p-3 text-start transition-all duration-300",
+                          "flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border p-3 text-start transition-all duration-300",
                           active ? "border-primary bg-blush-soft/70 shadow-card" : "border-border hover:border-foreground/40",
                         )}
                       >
@@ -261,19 +299,18 @@ function BookingPage() {
                     );
                   })}
                 </div>
-                <div className="mt-6 flex justify-end">
-                  <Button disabled={!serviceId} onClick={() => goToStep(1)}>
-                    ادامه: انتخاب تاریخ
-                    <ArrowLeft aria-hidden="true" />
-                  </Button>
-                </div>
+                <StepNav
+                  nextLabel="ادامه: انتخاب تاریخ"
+                  nextDisabled={!serviceId}
+                  onNext={() => goToStep(1)}
+                />
               </>
             )}
 
             {step === 1 && service && (
               <>
-                <h2 className="flex items-center gap-2 font-display text-3xl font-medium">
-                  <span className="grid size-9 place-items-center rounded-full bg-blush text-base">۲</span>
+                <h2 className="flex items-center gap-2 font-display text-2xl font-medium sm:text-3xl">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blush text-base">۲</span>
                   چه روزی برایت بهتر است؟
                 </h2>
                 <p className="mt-2 text-sm leading-7 text-muted-foreground">
@@ -310,23 +347,19 @@ function BookingPage() {
                     </div>
                   </div>
                 )}
-                <div className="mt-6 flex justify-between gap-3">
-                  <Button variant="outline" onClick={() => goToStep(0)}>
-                    <ArrowRight aria-hidden="true" />
-                    مرحله قبل
-                  </Button>
-                  <Button disabled={!date} onClick={() => goToStep(2)}>
-                    ادامه: انتخاب ساعت
-                    <ArrowLeft aria-hidden="true" />
-                  </Button>
-                </div>
+                <StepNav
+                  onPrev={() => goToStep(0)}
+                  onNext={() => goToStep(2)}
+                  nextLabel="ادامه: انتخاب ساعت"
+                  nextDisabled={!date}
+                />
               </>
             )}
 
             {step === 2 && service && date && (
               <>
-                <h2 className="flex items-center gap-2 font-display text-3xl font-medium">
-                  <span className="grid size-9 place-items-center rounded-full bg-blush text-base">۳</span>
+                <h2 className="flex items-center gap-2 font-display text-2xl font-medium sm:text-3xl">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blush text-base">۳</span>
                   چه ساعتی؟
                 </h2>
                 <p className="mt-2 text-sm leading-7 text-muted-foreground">
@@ -340,13 +373,13 @@ function BookingPage() {
                   </p>
                 )}
 
-                {loadingSlots && !days ? (
-                  <p className="mt-6 text-sm text-muted-foreground">در حال بررسی زمان‌های آزاد…</p>
+                {!days ? (
+                  <p className="mt-6 text-sm text-muted-foreground">در حال دریافت زمان‌های آزاد…</p>
                 ) : groupedSlots.length === 0 ? (
                   <div className="mt-5 rounded-xl border border-dashed border-input px-5 py-8 text-center">
-                    <p className="font-bold">برای این روز ساعت آزادی باقی نمانده</p>
+                    <p className="font-bold">این روز ساعت آزادی ندارد</p>
                     <p className="mt-1 text-sm text-muted-foreground">روز دیگری را انتخاب کن.</p>
-                    <Button variant="outline" className="mt-4" onClick={() => goToStep(1)}>
+                    <Button variant="outline" size="sm" className="mt-4" onClick={() => goToStep(1)}>
                       تغییر تاریخ
                     </Button>
                   </div>
@@ -354,55 +387,53 @@ function BookingPage() {
                   <div className="mt-5 space-y-5">
                     {groupedSlots.map((group) => (
                       <div key={group.label}>
-                        <h3 className="text-sm font-bold text-muted-foreground">{group.label}</h3>
-                        <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
-                          {group.slots.map((slot) => (
-                            <button
-                              key={slot.startMin}
-                              type="button"
-                              aria-pressed={startMin === slot.startMin}
-                              onClick={() => setStartMin(slot.startMin)}
-                              className={cn(
-                                "cursor-pointer rounded-xl border px-2 py-2.5 text-center transition-colors",
-                                startMin === slot.startMin
-                                  ? "border-primary bg-primary text-primary-foreground"
-                                  : "border-input bg-background hover:border-foreground",
-                              )}
-                            >
-                              <span className="block text-sm font-bold">{formatTimeFa(slot.startMin)}</span>
-                              <span className={cn("mt-0.5 block text-[0.6875rem]", startMin === slot.startMin ? "text-primary-foreground/80" : "text-muted-foreground")}>
-                                تا {formatTimeFa(slot.endMin)}
-                              </span>
-                            </button>
-                          ))}
+                        <h3 className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
+                          <span className="h-px w-3 bg-border" aria-hidden="true" />
+                          {group.label}
+                          <span className="h-px flex-1 bg-border" aria-hidden="true" />
+                        </h3>
+                        <div className="mt-2.5 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
+                          {group.slots.map((slot) => {
+                            const active = startMin === slot.startMin;
+                            return (
+                              <button
+                                key={slot.startMin}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() => setStartMin(slot.startMin)}
+                                className={cn(
+                                  "flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center transition-all duration-200",
+                                  active
+                                    ? "border-primary bg-primary text-primary-foreground shadow-card"
+                                    : "border-input bg-card hover:border-rosewood/50 hover:bg-blush-soft/50",
+                                )}
+                              >
+                                <span className="text-sm leading-5 font-bold">{formatTimeFa(slot.startMin)}</span>
+                                <span className={cn("mt-0.5 text-[0.6875rem] leading-4", active ? "text-primary-foreground/80" : "text-muted-foreground")}>
+                                  تا {formatTimeFa(slot.endMin)}
+                                </span>
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
                     ))}
                   </div>
                 )}
 
-                <div className="mt-6 flex flex-wrap justify-between gap-3">
-                  <div className="flex gap-3">
-                    <Button variant="outline" onClick={() => goToStep(1)}>
-                      <ArrowRight aria-hidden="true" />
-                      مرحله قبل
-                    </Button>
-                    <Button variant="ghost" disabled={loadingSlots} onClick={() => void refreshDay(date)}>
-                      بروزرسانی زمان‌ها
-                    </Button>
-                  </div>
-                  <Button disabled={startMin === null} onClick={() => goToStep(3)}>
-                    ادامه: اطلاعات من
-                    <ArrowLeft aria-hidden="true" />
-                  </Button>
-                </div>
+                <StepNav
+                  onPrev={() => goToStep(1)}
+                  onNext={() => goToStep(3)}
+                  nextLabel="ادامه: اطلاعات من"
+                  nextDisabled={startMin === null}
+                />
               </>
             )}
 
             {step === 3 && (
               <>
-                <h2 className="flex items-center gap-2 font-display text-3xl font-medium">
-                  <span className="grid size-9 place-items-center rounded-full bg-blush text-base">۴</span>
+                <h2 className="flex items-center gap-2 font-display text-2xl font-medium sm:text-3xl">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blush text-base">۴</span>
                   اطلاعات شما
                 </h2>
 
@@ -432,9 +463,10 @@ function BookingPage() {
                   </div>
                 ) : (
                   <div className="mt-5 space-y-4">
-                    <div className="flex items-center gap-2 rounded-xl bg-blush-soft/70 px-4 py-3 text-sm">
-                      <UserRound className="size-4" aria-hidden="true" />
-                      وارد شده با شماره <bdi dir="ltr" className="font-bold">{toPersianDigits(user.phone)}</bdi>
+                    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-blush-soft/70 px-4 py-3 text-sm">
+                      <UserRound className="size-4 shrink-0" aria-hidden="true" />
+                      <span>وارد شده با شماره</span>
+                      <bdi dir="ltr" className="font-bold">{toPersianDigits(user.phone)}</bdi>
                     </div>
                     <div>
                       <label htmlFor="booking-name" className="mb-1.5 block text-sm font-bold">
@@ -481,16 +513,12 @@ function BookingPage() {
                         className="w-full rounded-2xl border border-input bg-background px-5 py-3 text-base"
                       />
                     </div>
-                    <div className="flex flex-wrap justify-between gap-3 pt-2">
-                      <Button variant="outline" onClick={() => goToStep(2)}>
-                        <ArrowRight aria-hidden="true" />
-                        مرحله قبل
-                      </Button>
-                      <Button disabled={!detailsValid} onClick={() => goToStep(4)}>
-                        ادامه: بازبینی نهایی
-                        <ArrowLeft aria-hidden="true" />
-                      </Button>
-                    </div>
+                    <StepNav
+                      onPrev={() => goToStep(2)}
+                      onNext={() => goToStep(4)}
+                      nextLabel="ادامه: بازبینی نهایی"
+                      nextDisabled={!detailsValid}
+                    />
                   </div>
                 )}
               </>
@@ -498,25 +526,25 @@ function BookingPage() {
 
             {step === 4 && service && date && startMin !== null && (
               <>
-                <h2 className="flex items-center gap-2 font-display text-3xl font-medium">
-                  <span className="grid size-9 place-items-center rounded-full bg-blush text-base">۵</span>
+                <h2 className="flex items-center gap-2 font-display text-2xl font-medium sm:text-3xl">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blush text-base">۵</span>
                   بازبینی و تأیید
                 </h2>
-                <dl className="mt-5 divide-y divide-border rounded-2xl border border-border">
+                <dl className="mt-5 divide-y divide-border overflow-hidden rounded-2xl border border-border">
                   <div className="flex items-center justify-between gap-4 p-4">
-                    <dt className="flex items-center gap-3 text-sm text-muted-foreground">
-                      <img src={service.image} alt="" className="size-12 rounded-xl object-cover" />
+                    <dt className="flex min-w-0 items-center gap-3 text-sm text-muted-foreground">
+                      <img src={service.image} alt="" className="size-12 shrink-0 rounded-xl object-cover" />
                       خدمت
                     </dt>
-                    <dd className="text-end text-sm font-bold">{service.title}</dd>
+                    <dd className="min-w-0 text-end text-sm font-bold">{service.title}</dd>
                   </div>
                   <div className="flex items-center justify-between gap-4 p-4">
-                    <dt className="text-sm text-muted-foreground">تاریخ</dt>
-                    <dd className="text-sm font-bold">{formatDateLongFa(date)}</dd>
+                    <dt className="shrink-0 text-sm text-muted-foreground">تاریخ</dt>
+                    <dd className="min-w-0 text-end text-sm font-bold">{formatDateLongFa(date)}</dd>
                   </div>
                   <div className="flex items-center justify-between gap-4 p-4">
-                    <dt className="text-sm text-muted-foreground">ساعت</dt>
-                    <dd className="text-sm font-bold">
+                    <dt className="shrink-0 text-sm text-muted-foreground">ساعت</dt>
+                    <dd className="text-end text-sm font-bold">
                       {formatTimeFa(startMin)} تا {formatTimeFa(startMin + service.durationMin)}
                     </dd>
                   </div>
@@ -525,11 +553,11 @@ function BookingPage() {
                     <dd className="text-sm font-bold">{formatDurationFa(service.durationMin)}</dd>
                   </div>
                   <div className="flex items-center justify-between gap-4 p-4">
-                    <dt className="text-sm text-muted-foreground">نام</dt>
-                    <dd className="text-sm font-bold">{name.trim()}</dd>
+                    <dt className="shrink-0 text-sm text-muted-foreground">نام</dt>
+                    <dd className="min-w-0 text-end text-sm font-bold">{name.trim()}</dd>
                   </div>
                   <div className="flex items-center justify-between gap-4 p-4">
-                    <dt className="text-sm text-muted-foreground">موبایل</dt>
+                    <dt className="shrink-0 text-sm text-muted-foreground">موبایل</dt>
                     <dd className="text-sm font-bold">
                       <bdi dir="ltr">{toPersianDigits(normalizedPhone)}</bdi>
                     </dd>
@@ -537,26 +565,24 @@ function BookingPage() {
                   {notes.trim() && (
                     <div className="flex items-start justify-between gap-4 p-4">
                       <dt className="shrink-0 text-sm text-muted-foreground">توضیحات</dt>
-                      <dd className="text-end text-sm">{notes.trim()}</dd>
+                      <dd className="min-w-0 text-end text-sm">{notes.trim()}</dd>
                     </div>
                   )}
-                  <div className="flex items-center justify-between gap-4 rounded-b-2xl bg-blush-soft/60 p-4">
+                  <div className="flex items-center justify-between gap-4 bg-blush-soft/60 p-4">
                     <dt className="text-sm font-bold">مبلغ قابل پرداخت</dt>
                     <dd className="font-display text-2xl font-semibold">{priceText(service)}</dd>
                   </div>
                 </dl>
 
-                <div className="mt-4 space-y-2 rounded-xl bg-card text-xs leading-6 text-muted-foreground ring-1 ring-border">
-                  <div className="p-4">
-                    <p>
-                      پرداخت در سالن انجام می‌شود و درگاه پرداخت آنلاین هنوز متصل نیست.
-                      {config.depositPercent > 0 && ` پیش‌پرداخت ${toPersianDigits(String(config.depositPercent))}٪ هنگام حضور دریافت می‌شود.`}
-                    </p>
-                    <p className="mt-1">
-                      نوبت پس از ثبت، «در انتظار تأیید» است و با تأیید سالن قطعی می‌شود. کد پیگیری بلافاصله به شما نمایش داده می‌شود.
-                      {!config.smsConfigured && " سرویس پیامک متصل نیست؛ اطلاع‌رسانی فعلاً در پنل سالن ثبت می‌شود."}
-                    </p>
-                  </div>
+                <div className="mt-4 rounded-xl bg-card p-4 text-xs leading-6 text-muted-foreground ring-1 ring-border">
+                  <p>
+                    پرداخت در سالن انجام می‌شود و درگاه پرداخت آنلاین هنوز متصل نیست.
+                    {config.depositPercent > 0 && ` پیش‌پرداخت ${toPersianDigits(String(config.depositPercent))}٪ هنگام حضور دریافت می‌شود.`}
+                  </p>
+                  <p className="mt-1">
+                    نوبت پس از ثبت، «در انتظار تأیید» است و با تأیید سالن قطعی می‌شود. کد پیگیری بلافاصله به شما نمایش داده می‌شود.
+                    {!config.smsConfigured && " سرویس پیامک متصل نیست؛ اطلاع‌رسانی فعلاً در پنل سالن ثبت می‌شود."}
+                  </p>
                 </div>
 
                 {error && (
@@ -565,16 +591,14 @@ function BookingPage() {
                   </p>
                 )}
 
-                <div className="mt-6 flex flex-wrap justify-between gap-3">
-                  <Button variant="outline" disabled={submitting} onClick={() => goToStep(3)}>
-                    <ArrowRight aria-hidden="true" />
-                    مرحله قبل
-                  </Button>
-                  <Button disabled={submitting} onClick={() => void confirm()}>
-                    {submitting ? "در حال ثبت نوبت…" : "تأیید و ثبت نوبت"}
-                    <Check aria-hidden="true" />
-                  </Button>
-                </div>
+                <StepNav
+                  onPrev={() => goToStep(3)}
+                  prevDisabled={submitting}
+                  onNext={() => void confirm()}
+                  nextDisabled={submitting}
+                  nextLabel={submitting ? "در حال ثبت نوبت…" : "تأیید و ثبت نوبت"}
+                  nextIcon={<Check aria-hidden="true" />}
+                />
               </>
             )}
 
@@ -585,36 +609,51 @@ function BookingPage() {
             )}
           </div>
 
-          <aside className="rounded-2xl bg-card p-5 shadow-card lg:sticky lg:top-24">
+          <aside className="min-w-0 rounded-2xl bg-card p-5 shadow-card sm:p-6 lg:sticky lg:top-24">
             <h2 className="font-display text-2xl font-medium">خلاصه رزرو</h2>
             {service ? (
-              <div className="mt-3 space-y-2 text-sm">
+              <div className="mt-4 space-y-4 text-sm">
                 <div className="flex items-center gap-3">
-                  <img src={service.image} alt="" className="size-14 rounded-xl object-cover" />
-                  <div>
-                    <p className="font-bold">{service.title}</p>
-                    <p className="text-xs text-muted-foreground">{formatDurationFa(service.durationMin)}</p>
+                  <img src={service.image} alt="" className="size-14 shrink-0 rounded-xl object-cover" />
+                  <div className="min-w-0">
+                    <p className="leading-6 font-bold">{service.title}</p>
+                    <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                      <Clock className="size-3.5" aria-hidden="true" />
+                      {formatDurationFa(service.durationMin)}
+                    </p>
                   </div>
                 </div>
-                <p className="pt-2 text-muted-foreground">
-                  تاریخ: <span className="font-medium text-foreground">{date ? formatDateLongFa(date) : "انتخاب نشده"}</span>
-                </p>
-                <p className="text-muted-foreground">
-                  ساعت: <span className="font-medium text-foreground">{startMin !== null ? formatTimeFa(startMin) : "انتخاب نشده"}</span>
-                </p>
-                <p className="border-t pt-3 text-muted-foreground">
-                  مبلغ: <span className="font-display text-xl font-semibold text-foreground">{priceText(service)}</span>
-                </p>
+                <dl className="divide-y divide-border border-y border-border text-[0.8125rem]">
+                  <div className="flex items-start justify-between gap-3 py-2.5">
+                    <dt className="shrink-0 text-muted-foreground">تاریخ</dt>
+                    <dd className="min-w-0 text-end font-medium">
+                      {date ? formatDateLongFa(date) : <span className="text-muted-foreground">انتخاب نشده</span>}
+                    </dd>
+                  </div>
+                  <div className="flex items-start justify-between gap-3 py-2.5">
+                    <dt className="shrink-0 text-muted-foreground">ساعت</dt>
+                    <dd className="text-end font-medium">
+                      {startMin !== null ? (
+                        `${formatTimeFa(startMin)} تا ${formatTimeFa(startMin + service.durationMin)}`
+                      ) : (
+                        <span className="text-muted-foreground">انتخاب نشده</span>
+                      )}
+                    </dd>
+                  </div>
+                </dl>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm text-muted-foreground">مبلغ</span>
+                  <span className="font-display text-2xl font-semibold">{priceText(service)}</span>
+                </div>
               </div>
             ) : (
-              <p className="mt-3 text-sm text-muted-foreground">هنوز خدمتی انتخاب نشده است.</p>
+              <p className="mt-3 rounded-xl bg-blush-soft/60 px-4 py-3 text-sm leading-6 text-muted-foreground">
+                هنوز خدمتی انتخاب نشده است. از مرحله اول یک خدمت را انتخاب کن.
+              </p>
             )}
-            <p className="mt-4 text-xs leading-6 text-muted-foreground">
+            <p className="mt-4 rounded-xl bg-blush-soft/50 px-3.5 py-3 text-xs leading-6 text-muted-foreground">
               لغو یا جابه‌جایی نوبت تا {toPersianDigits(String(config.settings.cancellationCutoffHours))} ساعت قبل از نوبت از بخش «نوبت‌های من» ممکن است.
             </p>
-            <Link to="/designs" className="mt-3 inline-block text-xs font-semibold text-rosewood hover:underline">
-              مشاهده همه خدمات و جزئیات
-            </Link>
           </aside>
         </Container>
       </main>

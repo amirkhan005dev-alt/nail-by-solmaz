@@ -122,7 +122,7 @@ function MyAppointmentsPage() {
                 </p>
               )}
 
-              <div className="inline-flex rounded-full bg-card p-1 shadow-card" role="tablist" aria-label="فیلتر نوبت‌ها">
+              <div className="inline-flex max-w-full flex-wrap rounded-3xl bg-card p-1 shadow-card sm:rounded-full" role="tablist" aria-label="فیلتر نوبت‌ها">
                 {(
                   [
                     ["upcoming", `نوبت‌های پیش‌رو (${toPersianDigits(String(upcoming.length))})`],
@@ -136,7 +136,7 @@ function MyAppointmentsPage() {
                     aria-selected={tab === key}
                     onClick={() => setTab(key)}
                     className={cn(
-                      "cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                      "cursor-pointer rounded-full px-3 py-2 text-xs font-medium transition-colors sm:px-4 sm:text-sm",
                       tab === key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
                     )}
                   >
