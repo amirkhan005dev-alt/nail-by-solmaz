@@ -35,8 +35,8 @@ export function OfferSection() {
             <strong className="font-bold">{toPersianNumber(offer.percent)}٪ تخفیف؛ </strong>
             {offer.description}
           </p>
-          <BookButton withOffer className="mt-5">
-            استفاده از تخفیف
+          <BookButton className="mt-5">
+            رزرو نوبت
             <ArrowLeft aria-hidden="true" />
           </BookButton>
         </Reveal>

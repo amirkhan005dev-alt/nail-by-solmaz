@@ -1,29 +1,10 @@
+import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowLeft, Menu, Sparkle, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { navigation, salon } from "@/content/salon";
 import { cn } from "@/lib/utils";
-import { BookButton } from "./book-button";
-import { Container, Logo } from "./primitives";
-import { SearchDialog } from "./search-dialog";
-
-function useActiveSection() {
-  const [active, setActive] = useState<string>("home");
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (sections) => {
-        for (const section of sections) if (section.isIntersecting) setActive(section.target.id);
-      },
-      { rootMargin: "-35% 0px -60% 0px" },
-    );
-    for (const { id } of navigation) {
-      const element = document.getElementById(id);
-      if (element) observer.observe(element);
-    }
-    return () => observer.disconnect();
-  }, []);
-  return active;
-}
+import { Logo } from "./primitives";
 
 function Announcement() {
   const [visible, setVisible] = useState(true);
@@ -34,10 +15,13 @@ function Announcement() {
         <Sparkle className="hidden size-4 sm:block" strokeWidth={1.5} aria-hidden="true" />
         زیبایی ناخن‌هایت را به ما بسپار
       </p>
-      <BookButton size="xs" serviceId="consultation" className="h-7 px-3.5">
+      <Link
+        to="/booking"
+        className="inline-flex h-7 items-center gap-1 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/85"
+      >
         مشاوره رایگان
-        <ArrowLeft aria-hidden="true" />
-      </BookButton>
+        <ArrowLeft className="size-3" aria-hidden="true" />
+      </Link>
       <button
         type="button"
         aria-label="بستن نوار پیام"
@@ -51,7 +35,7 @@ function Announcement() {
 }
 
 export function SiteHeader() {
-  const active = useActiveSection();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -61,37 +45,43 @@ export function SiteHeader() {
     return () => window.removeEventListener("keydown", close);
   }, [menuOpen]);
 
+  useEffect(() => setMenuOpen(false), [pathname]);
+
+  const isActive = (to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
+
   return (
     <>
       <Announcement />
-      <header className="sticky top-0 z-40 bg-background/92 backdrop-blur-md">
-        <Container className="flex h-[4.5rem] items-center justify-between gap-3">
-          <a href="#home" aria-label={`${salon.name}، خانه`} className="shrink-0">
+      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/92 backdrop-blur-md">
+        <div className="mx-auto flex h-[4.5rem] w-full max-w-[84rem] items-center justify-between gap-3 px-5 sm:px-8 lg:px-14">
+          <Link to="/" aria-label={`${salon.name}، خانه`} className="shrink-0">
             <Logo className="text-[0.95rem] sm:text-[1.1rem]" />
-          </a>
+          </Link>
 
           <nav aria-label="منوی اصلی" className="hidden lg:block">
-            <ul className="flex items-center gap-7 text-[0.9375rem] font-medium xl:gap-9">
-              {navigation.map(({ id, label }) => (
-                <li key={id}>
-                  <a
-                    href={`#${id}`}
-                    aria-current={active === id ? "location" : undefined}
-                    className="relative block py-2 transition-colors after:absolute after:inset-x-[15%] after:bottom-0 after:h-0.5 after:scale-x-0 after:rounded-full after:bg-foreground after:transition-transform after:duration-300 hover:text-rosewood aria-[current]:after:scale-x-100"
+            <ul className="flex items-center gap-6 text-[0.9375rem] font-medium xl:gap-8">
+              {navigation.map(({ to, label }) => (
+                <li key={to}>
+                  <Link
+                    to={to}
+                    aria-current={isActive(to) ? "page" : undefined}
+                    className="relative block py-2 transition-colors after:absolute after:inset-x-[15%] after:bottom-0 after:h-0.5 after:scale-x-0 after:rounded-full after:bg-foreground after:transition-transform after:duration-300 hover:text-rosewood aria-[current=page]:after:scale-x-100"
                   >
                     {label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
           </nav>
 
           <div className="flex items-center gap-1 sm:gap-3">
-            <SearchDialog />
-            <BookButton size="sm" className="px-4 sm:h-11 sm:px-6">
+            <Link
+              to="/booking"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-[0.8125rem] font-semibold text-primary-foreground shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary/85 sm:h-11 sm:px-6 sm:text-sm"
+            >
               رزرو نوبت
-              <ArrowLeft className="hidden sm:block" aria-hidden="true" />
-            </BookButton>
+              <ArrowLeft className="hidden sm:block sm:size-4" aria-hidden="true" />
+            </Link>
             <button
               type="button"
               aria-expanded={menuOpen}
@@ -103,7 +93,7 @@ export function SiteHeader() {
               {menuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
             </button>
           </div>
-        </Container>
+        </div>
 
         <div
           id="mobile-menu"
@@ -115,17 +105,26 @@ export function SiteHeader() {
         >
           <nav aria-label="منوی موبایل" className="min-h-0 overflow-hidden">
             <ul className="px-5 pt-1 pb-6 sm:px-8">
-              {navigation.map(({ id, label }) => (
-                <li key={id} className="border-b last:border-0">
-                  <a
-                    href={`#${id}`}
-                    onClick={() => setMenuOpen(false)}
+              {navigation.map(({ to, label }) => (
+                <li key={to} className="border-b last:border-0">
+                  <Link
+                    to={to}
                     className="block py-3.5 font-display text-2xl"
+                    aria-current={isActive(to) ? "page" : undefined}
                   >
                     {label}
-                  </a>
+                  </Link>
                 </li>
               ))}
+              <li className="pt-4">
+                <Link
+                  to="/booking"
+                  className="flex h-12 items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+                >
+                  رزرو نوبت
+                  <ArrowLeft className="size-4" aria-hidden="true" />
+                </Link>
+              </li>
             </ul>
           </nav>
         </div>

@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AboutSection } from "@/components/site/about-section";
-import { BookingSection } from "@/components/site/booking-section";
 import { FaqSection } from "@/components/site/faq-section";
 import { GallerySection } from "@/components/site/gallery-section";
 import { Hero } from "@/components/site/hero";
@@ -12,10 +11,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { TestimonialsSection } from "@/components/site/testimonials-section";
 import { faqs, salon } from "@/content/salon";
-import { BookingProvider } from "@/features/booking/booking-context";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -47,20 +43,19 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <BookingProvider>
+    <>
       <SiteHeader />
       <main>
         <Hero />
-        <ServicesSection />
-        <PricingSection />
         <AboutSection />
         <GallerySection />
+        <ServicesSection />
+        <PricingSection />
         <OfferSection />
         <TestimonialsSection />
         <FaqSection />
-        <BookingSection />
       </main>
       <SiteFooter />
-    </BookingProvider>
+    </>
   );
 }

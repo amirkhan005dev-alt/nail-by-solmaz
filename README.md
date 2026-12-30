@@ -1,26 +1,45 @@
-# Polished Perch Studio
+# Nail by Solmaz — سالن ناخن و رزرو آنلاین نوبت
 
-Implement exactly the screenshot and nothing else
+وب‌سایت سالن ناخن سولماز با پنل رزرو آنلاین نوبت. ساخته‌شده با TanStack Start (React 19، Vite) و پایگاه‌داده SQLite داخلی Node.
 
-This project was built with [Lovable](https://lovable.dev).
+## امکانات
 
-**Live app**: https://polished-perch-studio.lovable.app
+- صفحه اصلی: هیرو ویدیویی اسکرول‌محور، معرفی سالن، نمونه‌کارها، خدمات، تعرفه، نظرات، پرسش‌های پرتکرار و تماس.
+- `/designs`: جستجو، فیلتر دسته‌بندی و قیمت، مرتب‌سازی و صفحه جزئیات هر خدمت.
+- `/booking`: رزرو پنج‌مرحله‌ای با تقویم شمسی، ساعت‌های آزاد واقعی، ثبت‌نام/ورود، بازبینی و کد پیگیری.
+- `/my-appointments`: نوبت‌های پیش‌رو و گذشته، جابه‌جایی و لغو نوبت.
+- `/admin`: پنل مدیریت با نمای کلی، مدیریت نوبت‌ها، تقویم روزانه/هفتگی/ماهانه، مدیریت خدمات و تصاویر، ساعات کاری، تعطیلات، زمان‌های مسدود و تنظیمات رزرو.
 
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/2f2915c5-7deb-4ecd-a9cd-bf8e6ac6cefb).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## اجرا
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+npm install
+npm run dev        # http://127.0.0.1:5180
+npm run build      # خروجی Node در .output
+npm run start      # اجرای نسخه build شده
+npm test           # تست‌ها
 ```
+
+## پایگاه‌داده و حساب مدیر
+
+- پایگاه‌داده SQLite در `data/salon.db` ساخته می‌شود (در `.gitignore` است). جدول‌ها و داده‌های اولیه (خدمات، دسته‌بندی‌ها، ساعات کاری) در اولین اجرا ساخته می‌شوند.
+- حساب مدیر در اولین اجرا ساخته می‌شود: شماره `ADMIN_PHONE` (پیش‌فرض: شماره سالن در `src/content/salon.ts`) و رمز `ADMIN_PASSWORD` (پیش‌فرض: `admin1234`). **پیش از استفاده واقعی رمز را در `.env` عوض کنید.**
+- نقش‌ها: `customer` و `admin`. هر مشتری فقط نوبت‌های خودش را می‌بیند؛ همه بررسی‌ها سمت سرور انجام می‌شود.
+
+## سرویس‌های خارجی (نیاز به تنظیم)
+
+| سرویس | متغیرها | وضعیت |
+| --- | --- | --- |
+| پیامک (Kavenegar) | `KAVENEGAR_API_KEY`, `KAVENEGAR_TEMPLATE` | اختیاری؛ بدون آن اطلاع‌رسانی‌ها با وضعیت «ارسال نشد» ثبت می‌شوند |
+| پیامک (Melipayamak) | `MELIPAYAMAK_API_KEY`, `MELIPAYAMAK_SENDER` | اختیاری |
+| درگاه پرداخت | — | پیاده‌سازی نشده؛ پرداخت حضوری در سالن ثبت می‌شود |
+
+نمونه متغیرها در `.env.example` است.
+
+## ساختار کد
+
+- `src/server/`: لایه سرور (`db.server.ts`، `auth.server.ts`، `booking.server.ts`، `admin.server.ts`، `notify.server.ts`).
+- `src/api.ts`: توابع سرور (server functions) که کلاینت صدا می‌زند.
+- `src/lib/jalali.ts`, `src/lib/datetime.ts`: تبدیل تاریخ شمسی/میلادی و زمان تهران.
+- `src/routes/`: صفحه‌ها (فایل‌محور).
+- `src/components/`: کامپوننت‌های سایت، رزرو و مدیریت.

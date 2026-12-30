@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Clock, Instagram, MapPin, MessageCircle, Navigation, Phone, Send } from "lucide-react";
 
 import {
@@ -70,13 +71,18 @@ export function SiteFooter() {
               لینک‌های سریع
             </h2>
             <ul>
-              {navigation.map(({ id, label }) => (
-                <li key={id}>
-                  <a href={`#${id}`} className={linkClass}>
+              {navigation.map(({ to, label }) => (
+                <li key={to}>
+                  <Link to={to} className={linkClass}>
                     {label}
-                  </a>
+                  </Link>
                 </li>
               ))}
+              <li>
+                <Link to="/booking" className={linkClass}>
+                  رزرو نوبت
+                </Link>
+              </li>
             </ul>
           </nav>
 
@@ -87,7 +93,7 @@ export function SiteFooter() {
             <ul>
               {services.map(({ id, title }) => (
                 <li key={id}>
-                  <a href="#services" className={linkClass}>
+                  <a href="/#services" className={linkClass}>
                     {title}
                   </a>
                 </li>
