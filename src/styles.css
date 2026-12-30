@@ -1,0 +1,293 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+/* Fonts are stored as assets; their pointers are in src/assets/fonts. */
+@font-face {
+  font-family: "Vazirmatn Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/__l5e/assets-v1/93f992cb-fe61-4418-bf3a-71d2673a2752/vazirmatn-arabic-wght-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0, U+D, U+20, U+A0, U+60C-60D, U+610-612, U+615, U+61B, U+61F, U+621-63A, U+63D, U+640-658,
+    U+65A-65B, U+660-671, U+674, U+679, U+67C, U+67E, U+681, U+685-686, U+688-689, U+691, U+693,
+    U+695-696, U+698, U+69A, U+6A0-6A1, U+6A4, U+6A9-6AD, U+6AF, U+6B5, U+6BA, U+6BC-6BE, U+6C0-6C3,
+    U+6C6-6D0, U+6D2-6D5, U+6DC-6DE, U+6E9, U+6F0-6F9, U+762-763, U+200C-200E, U+2010-2011,
+    U+FB50-FB51, U+FB56-FB59, U+FB66-FB6D, U+FB7A-FB7D, U+FB88-FB95, U+FB9E-FB9F, U+FBA5,
+    U+FBA7-FBB1, U+FBBF-FBC0, U+FBD3-FBDC, U+FBDE-FBDF, U+FBE2-FBE3, U+FBE8-FBE9, U+FBFC-FBFF,
+    U+FD3E-FD3F, U+FDF2, U+FDFC, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+  font-family: "Vazirmatn Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/__l5e/assets-v1/986e2c80-2950-4b1a-8098-e3fceb90c10a/vazirmatn-latin-wght-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+1FA-1FB, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301,
+    U+303, U+309, U+323, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022,
+    U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Markazi Text Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url("/__l5e/assets-v1/48631bc7-3ce1-4202-a9b1-f6beed600368/markazi-text-arabic-wght-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0, U+D, U+20, U+A0, U+60C, U+615, U+61B, U+61F, U+621-63A, U+640-656, U+658, U+660-669,
+    U+66B-671, U+679, U+67E, U+686, U+688, U+691, U+698, U+6A1, U+6A4, U+6A9, U+6AF, U+6BA, U+6BE,
+    U+6C1-6C3, U+6CC, U+6D2-6D4, U+6F0-6F9, U+2010, U+FB51, U+FB57-FB59, U+FB67-FB69, U+FB6B-FB6D,
+    U+FB7B-FB7D, U+FB89, U+FB8B, U+FB8D, U+FB8F-FB91, U+FB93-FB95, U+FB9F, U+FBA7-FBA9, U+FBAB-FBAD,
+    U+FBAF, U+FBB1-FBB9, U+FBFD-FBFF, U+FC03-FC04, U+FC09-FC0A, U+FC0F-FC10, U+FC13-FC14,
+    U+FC31-FC32, U+FC35-FC36, U+FC3D-FC3E, U+FC43-FC44, U+FC4F-FC50, U+FC53-FC54, U+FC68-FC69,
+    U+FC6E-FC6F, U+FC74-FC75, U+FC7A-FC7F, U+FC83-FC84, U+FC86-FC87, U+FC8E-FC8F, U+FCF5-FCFE,
+    U+FD05-FD08, U+FD11-FD1A, U+FD21-FD24, U+FD3E-FD3F, U+FDF2, U+FDFC, U+FE82, U+FE84, U+FE86,
+    U+FE88, U+FE8A-FE8C, U+FE8E, U+FE90-FE92, U+FE94, U+FE96-FE98, U+FE9A-FE9C, U+FE9E-FEA0,
+    U+FEA2-FEA4, U+FEA6-FEA8, U+FEAA, U+FEAC, U+FEAE, U+FEB0, U+FEB2-FEB4, U+FEB6-FEB8, U+FEBA-FEBC,
+    U+FEBE-FEC0, U+FEC2-FEC4, U+FEC6-FEC8, U+FECA-FECC, U+FECE-FED0, U+FED2-FED4, U+FED6-FED8,
+    U+FEDA-FEDC, U+FEDE-FEE0, U+FEE2-FEE4, U+FEE6-FEE8, U+FEEA-FEEC, U+FEEE, U+FEF0, U+FEF2-FEFC;
+}
+
+@font-face {
+  font-family: "Markazi Text Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url("/__l5e/assets-v1/a9ddb494-6eba-46b2-a1b5-1511e2fc655a/markazi-text-latin-wght-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+1FA-1FB, U+22A-22D, U+2BB-2BC, U+2C6, U+2DA,
+    U+2DC, U+300-304, U+308-30A, U+323, U+327, U+1E08-1E09, U+1E2E-1E2F, U+1E4C-1E4F, U+1EA0-1EA1,
+    U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2002, U+2009, U+200B,
+    U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC,
+    U+2122, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: "Playpen Sans Arabic Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("/__l5e/assets-v1/46fdd366-7bb0-49c7-9a14-5eae884af172/playpen-sans-arabic-arabic-wght-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+D, U+20, U+A0, U+609, U+60C-60D, U+615, U+61B-61C, U+61F, U+621-63A, U+640-656, U+658, U+65A,
+    U+660-671, U+679, U+67E, U+686, U+688, U+691, U+695, U+698, U+6A1, U+6A4, U+6A9, U+6AF, U+6B5,
+    U+6BA, U+6BE, U+6C1-6C3, U+6C6, U+6CC, U+6CE, U+6D2-6D5, U+6DB, U+6F0-6F9, U+763, U+200C-200D,
+    U+FB51, U+FB57-FB59, U+FB67-FB69, U+FB6B-FB6D, U+FB7B-FB7D, U+FB89, U+FB8B, U+FB8D, U+FB8F-FB91,
+    U+FB93-FB95, U+FB9F, U+FBA7-FBA9, U+FBAB-FBAD, U+FBAF, U+FBB1-FBB6, U+FBB9, U+FBDA, U+FBFD-FBFF,
+    U+FC31-FC32, U+FC5E-FC63, U+FD3E-FD3F, U+FE82, U+FE84, U+FE86, U+FE88, U+FE8A-FE8C, U+FE8E,
+    U+FE90-FE92, U+FE94, U+FE96-FE98, U+FE9A-FE9C, U+FE9E-FEA0, U+FEA2-FEA4, U+FEA6-FEA8, U+FEAA,
+    U+FEAC, U+FEAE, U+FEB0, U+FEB2-FEB4, U+FEB6-FEB8, U+FEBA-FEBC, U+FEBE-FEC0, U+FEC2-FEC4,
+    U+FEC6-FEC8, U+FECA-FECC, U+FECE-FED0, U+FED2-FED4, U+FED6-FED8, U+FEDA-FEDC, U+FEDE-FEE0,
+    U+FEE2-FEE4, U+FEE6-FEE8, U+FEEA-FEEC, U+FEEE, U+FEF0, U+FEF2-FEFC;
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("/__l5e/assets-v1/06bd9e28-4b03-477b-b2e6-f4772b25b5a6/cormorant-garamond-latin-500-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+20-7E, U+A0-B4, U+B6-FF, U+131, U+152-153, U+1D5-1D8, U+1DB-1DC, U+1FA-1FB, U+2BB-2BC, U+2C6,
+    U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7,
+    U+1ECC-1ECD, U+1ED0-1ED9, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022,
+    U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF;
+}
+
+@custom-variant dark (&:is(.dark *));
+/* Pointer devices only: touch screens always show what hover would reveal. */
+@custom-variant can-hover (@media (hover: hover));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ * --popover colours dropdown, select, menu and popover panels and follows --card;
+ * --accent colours their highlighted item.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --font-sans: "Vazirmatn Variable", Tahoma, sans-serif;
+  --font-display: "Markazi Text Variable", "Vazirmatn Variable", serif;
+  --font-latin: "Cormorant Garamond", Georgia, serif;
+  --font-hand: "Playpen Sans Arabic Variable", "Vazirmatn Variable", cursive;
+  --color-blush: var(--blush);
+  --color-blush-strong: var(--blush-strong);
+  --color-blush-soft: var(--blush-soft);
+  --color-rosewood: var(--rosewood);
+  --color-star: var(--star);
+  --shadow-card: var(--shadow-soft);
+  --shadow-lift: var(--shadow-raised);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+}
+
+:root {
+  --radius: 0.875rem;
+  /* Brand palette: cream #FAF6F2, blush #E8C2C0, pale blush #F5E5E1, ink #24201F, black #151313 */
+  --background: oklch(0.9751 0.0068 67.7);
+  --foreground: oklch(0.2476 0.0064 34.3);
+  --card: oklch(0.995 0.0034 67.8);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --primary: oklch(0.1891 0.0033 17.4);
+  --primary-foreground: oklch(0.9751 0.0068 67.7);
+  --secondary: oklch(0.9336 0.0184 34.3);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.9336 0.0184 34.3);
+  --muted-foreground: oklch(0.49 0.0154 41.1);
+  --accent: oklch(0.9336 0.0184 34.3);
+  --accent-foreground: var(--foreground);
+  --blush: oklch(0.8463 0.0436 21.6);
+  --blush-strong: oklch(0.797 0.0528 21.3);
+  --blush-soft: oklch(0.9336 0.0184 34.3);
+  --rosewood: oklch(0.51 0.0833 19.2);
+  --star: oklch(0.7921 0.1533 79.3);
+  --shadow-soft: 0 10px 30px -18px oklch(0.45 0.06 25 / 28%);
+  --shadow-raised: 0 22px 44px -24px oklch(0.4 0.06 25 / 42%);
+  --destructive: oklch(0.52 0.18 25);
+  --destructive-foreground: oklch(0.984 0.003 67);
+  --border: oklch(0.911 0.0139 46.2);
+  --input: oklch(0.87 0.018 40);
+  --ring: oklch(0.51 0.0833 19.2);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/* The hero photo melts into the page instead of sitting in a frame. */
+@utility photo-melt {
+  mask-image:
+    linear-gradient(to right, transparent 12%, black 60%),
+    linear-gradient(to top, transparent 0%, black 18%);
+  mask-composite: intersect;
+
+  @media (width >= 64rem) {
+    mask-image: linear-gradient(to right, transparent 0%, black 38%);
+  }
+}
+
+@utility photo-melt-sides {
+  mask-image: linear-gradient(to right, transparent 0%, black 30%, black 96%, transparent 100%);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Set by <Reveal> only for sections still below the fold, so content is visible without JS. */
+[data-reveal="pending"] {
+  opacity: 0;
+  translate: 0 26px;
+}
+
+[data-reveal="shown"] {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
